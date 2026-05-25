@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Ride Cancel Prediction
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>
+            AI Ride Cancel Prediction
+        </h1>
+
+        <p class="subtitle">
+            Predict whether a ride will be cancelled
+        </p>
+
+        <!-- VEHICLE -->
+
+        <div class="input-group">
+
+            <label>
+                Vehicle Type
+            </label>
+
+            <select id="Vehicle_Type">
+
+                <option>Bike</option>
+                <option>Auto</option>
+                <option>Sedan</option>
+                <option>SUV</option>
+
+            </select>
+
+        </div>
+
+        <!-- BOOKING VALUE -->
+
+        <div class="input-group">
+
+            <label>
+                Booking Value
+            </label>
+
+            <input
+                type="number"
+                id="Booking_Value"
+                min="50"
+                max="5000"
+                step="1"
+                placeholder="50 - 5000">
+
+        </div>
+
+        <!-- DISTANCE -->
+
+        <div class="input-group">
+
+            <label>
+                Ride Distance
+            </label>
+
+            <input
+                type="number"
+                id="Ride_Distance"
+                min="1"
+                max="100"
+                step="1"
+                placeholder="1 - 100 KM">
+
+        </div>
+
+        <!-- DRIVER RATING -->
+
+        <div class="input-group">
+
+            <label>
+                Driver Rating
+            </label>
+
+            <input
+                type="number"
+                id="Driver_Ratings"
+                min="1"
+                max="5"
+                step="0.1"
+                placeholder="1 - 5">
+
+        </div>
+
+        <!-- CUSTOMER RATING -->
+
+        <div class="input-group">
+
+            <label>
+                Customer Rating
+            </label>
+
+            <input
+                type="number"
+                id="Customer_Rating"
+                min="1"
+                max="5"
+                step="0.1"
+                placeholder="1 - 5">
+
+        </div>
+
+        <!-- PAYMENT -->
+
+        <div class="input-group">
+
+            <label>
+                Payment Method
+            </label>
+
+            <select id="Payment_Method">
+
+                <option>Cash</option>
+                <option>UPI</option>
+                <option>Card</option>
+                <option>Wallet</option>
+
+            </select>
+
+        </div>
+
+        <!-- BUTTON -->
+
+        <button onclick="predictRide()">
+
+            Predict Ride Status
+
+        </button>
+
+        <!-- RESULT -->
+
+        <div id="result"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+async function predictRide() {
+
+    const data = {
+
+        "Vehicle_Type":
+        document.getElementById(
+            "Vehicle_Type"
+        ).value,
+
+        "Booking_Value":
+        document.getElementById(
+            "Booking_Value"
+        ).value,
+
+        "Ride_Distance":
+        document.getElementById(
+            "Ride_Distance"
+        ).value,
+
+        "Driver_Ratings":
+        document.getElementById(
+            "Driver_Ratings"
+        ).value,
+
+        "Customer_Rating":
+        document.getElementById(
+            "Customer_Rating"
+        ).value,
+
+        "Payment_Method":
+        document.getElementById(
+            "Payment_Method"
+        ).value
+    }
+
+    const response = await fetch(
+
+        "/predict",
+
+        {
+
+            method: "POST",
+
+            headers: {
+
+                "Content-Type":
+                "application/json"
+            },
+
+            body: JSON.stringify(data)
+        }
+    )
+
+    const result = await response.json()
+
+    if (result.prediction) {
+
+        document.getElementById(
+            "result"
+        ).innerHTML = `
+
+            <div class="result-box">
+
+                <h2>
+                    ${result.prediction}
+                </h2>
+
+                <p>
+                    Cancellation Probability:
+                    ${result.probability}%
+                </p>
+
+            </div>
+        `
+    }
+
+    else {
+
+        document.getElementById(
+            "result"
+        ).innerHTML = `
+
+            <div class="result-box">
+
+                <h2>
+                    Error Occurred
+                </h2>
+
+            </div>
+        `
+    }
+}
+
+</script>
+
+</body>
+</html>
